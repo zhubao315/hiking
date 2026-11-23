@@ -1,0 +1,410 @@
+{
+  "site": "hiking",
+  "url": "https://zhubao315.github.io/hiking/",
+  "captured_at": "2026-11-23T06:52:08.626232+00:00",
+  "tool": "playwright-chromium (Python)",
+  "results": [
+    {
+      "viewport": "desktop",
+      "theme": "dark",
+      "title": "ACTIVE / 徒步｜zhubao315 的徒步与山野",
+      "lcp_ms": 1812,
+      "cls": 0.0009,
+      "inp_ms": 18.8,
+      "dom_content_loaded_ms": 1215.7,
+      "load_ms": 1217,
+      "resource_count": 21,
+      "script_bytes": 518939,
+      "json_bytes": 37004,
+      "scene_bytes": 0,
+      "scene_requests": 0,
+      "json_requests": 2,
+      "bytes_by_type": {
+        "script": 51707,
+        "other": 467232,
+        "link": 23992,
+        "img": 4447,
+        "css": 274098,
+        "fetch": 37004
+      },
+      "top_resources": [
+        {
+          "name": "vendors-544cd8ba.js",
+          "type": "other",
+          "size": 446357
+        },
+        {
+          "name": "hero-hiking.webp",
+          "type": "css",
+          "size": 152390
+        },
+        {
+          "name": "index-7b289bc2.js",
+          "type": "script",
+          "size": 51707
+        },
+        {
+          "name": "inter-latin-wght-normal.woff2",
+          "type": "css",
+          "size": 48556
+        },
+        {
+          "name": "tracks-2026.json",
+          "type": "fetch",
+          "size": 37004
+        },
+        {
+          "name": "fira-code-500.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "fira-code-400.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "activities-a06db124.js",
+          "type": "other",
+          "size": 20875
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "viewport": "desktop",
+      "theme": "light",
+      "title": "ACTIVE / 徒步｜zhubao315 的徒步与山野",
+      "lcp_ms": 1104,
+      "cls": 0.0009,
+      "inp_ms": 14.6,
+      "dom_content_loaded_ms": 843.9,
+      "load_ms": 845.1,
+      "resource_count": 21,
+      "script_bytes": 518939,
+      "json_bytes": 37004,
+      "scene_bytes": 0,
+      "scene_requests": 0,
+      "json_requests": 2,
+      "bytes_by_type": {
+        "script": 51707,
+        "other": 467232,
+        "link": 23992,
+        "img": 4447,
+        "css": 121708,
+        "fetch": 37004
+      },
+      "top_resources": [
+        {
+          "name": "vendors-544cd8ba.js",
+          "type": "other",
+          "size": 446357
+        },
+        {
+          "name": "index-7b289bc2.js",
+          "type": "script",
+          "size": 51707
+        },
+        {
+          "name": "inter-latin-wght-normal.woff2",
+          "type": "css",
+          "size": 48556
+        },
+        {
+          "name": "tracks-2026.json",
+          "type": "fetch",
+          "size": 37004
+        },
+        {
+          "name": "fira-code-500.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "fira-code-400.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "activities-a06db124.js",
+          "type": "other",
+          "size": 20875
+        },
+        {
+          "name": "index-69ce05dc.css",
+          "type": "link",
+          "size": 14315
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "viewport": "mobile-390",
+      "theme": "dark",
+      "title": "ACTIVE / 徒步｜zhubao315 的徒步与山野",
+      "lcp_ms": 1144,
+      "cls": 0.0071,
+      "inp_ms": 13.1,
+      "dom_content_loaded_ms": 843.9,
+      "load_ms": 845,
+      "resource_count": 21,
+      "script_bytes": 518939,
+      "json_bytes": 37004,
+      "scene_bytes": 0,
+      "scene_requests": 0,
+      "json_requests": 2,
+      "bytes_by_type": {
+        "script": 51707,
+        "other": 467232,
+        "link": 23992,
+        "img": 4447,
+        "css": 274098,
+        "fetch": 37004
+      },
+      "top_resources": [
+        {
+          "name": "vendors-544cd8ba.js",
+          "type": "other",
+          "size": 446357
+        },
+        {
+          "name": "hero-hiking.webp",
+          "type": "css",
+          "size": 152390
+        },
+        {
+          "name": "index-7b289bc2.js",
+          "type": "script",
+          "size": 51707
+        },
+        {
+          "name": "inter-latin-wght-normal.woff2",
+          "type": "css",
+          "size": 48556
+        },
+        {
+          "name": "tracks-2026.json",
+          "type": "fetch",
+          "size": 37004
+        },
+        {
+          "name": "fira-code-500.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "fira-code-400.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "activities-a06db124.js",
+          "type": "other",
+          "size": 20875
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "viewport": "mobile-390",
+      "theme": "light",
+      "title": "ACTIVE / 徒步｜zhubao315 的徒步与山野",
+      "lcp_ms": 1052,
+      "cls": 0.0071,
+      "inp_ms": 15,
+      "dom_content_loaded_ms": 783.7,
+      "load_ms": 784.8,
+      "resource_count": 21,
+      "script_bytes": 518939,
+      "json_bytes": 37004,
+      "scene_bytes": 0,
+      "scene_requests": 0,
+      "json_requests": 2,
+      "bytes_by_type": {
+        "script": 51707,
+        "other": 467232,
+        "link": 23992,
+        "img": 4447,
+        "css": 121708,
+        "fetch": 37004
+      },
+      "top_resources": [
+        {
+          "name": "vendors-544cd8ba.js",
+          "type": "other",
+          "size": 446357
+        },
+        {
+          "name": "index-7b289bc2.js",
+          "type": "script",
+          "size": 51707
+        },
+        {
+          "name": "inter-latin-wght-normal.woff2",
+          "type": "css",
+          "size": 48556
+        },
+        {
+          "name": "tracks-2026.json",
+          "type": "fetch",
+          "size": 37004
+        },
+        {
+          "name": "fira-code-400.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "fira-code-500.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "activities-a06db124.js",
+          "type": "other",
+          "size": 20875
+        },
+        {
+          "name": "index-69ce05dc.css",
+          "type": "link",
+          "size": 14315
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "viewport": "mobile-360",
+      "theme": "dark",
+      "title": "ACTIVE / 徒步｜zhubao315 的徒步与山野",
+      "lcp_ms": 1636,
+      "cls": 0.0006,
+      "inp_ms": 15.2,
+      "dom_content_loaded_ms": 1196.1,
+      "load_ms": 1197.3,
+      "resource_count": 21,
+      "script_bytes": 518939,
+      "json_bytes": 37004,
+      "scene_bytes": 0,
+      "scene_requests": 0,
+      "json_requests": 2,
+      "bytes_by_type": {
+        "script": 51707,
+        "other": 467232,
+        "link": 23992,
+        "img": 4447,
+        "css": 274098,
+        "fetch": 37004
+      },
+      "top_resources": [
+        {
+          "name": "vendors-544cd8ba.js",
+          "type": "other",
+          "size": 446357
+        },
+        {
+          "name": "hero-hiking.webp",
+          "type": "css",
+          "size": 152390
+        },
+        {
+          "name": "index-7b289bc2.js",
+          "type": "script",
+          "size": 51707
+        },
+        {
+          "name": "inter-latin-wght-normal.woff2",
+          "type": "css",
+          "size": 48556
+        },
+        {
+          "name": "tracks-2026.json",
+          "type": "fetch",
+          "size": 37004
+        },
+        {
+          "name": "fira-code-500.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "fira-code-400.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "activities-a06db124.js",
+          "type": "other",
+          "size": 20875
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "viewport": "mobile-360",
+      "theme": "light",
+      "title": "ACTIVE / 徒步｜zhubao315 的徒步与山野",
+      "lcp_ms": 1072,
+      "cls": 0.0006,
+      "inp_ms": 12.1,
+      "dom_content_loaded_ms": 883.1,
+      "load_ms": 884.2,
+      "resource_count": 21,
+      "script_bytes": 518939,
+      "json_bytes": 37004,
+      "scene_bytes": 0,
+      "scene_requests": 0,
+      "json_requests": 2,
+      "bytes_by_type": {
+        "script": 51707,
+        "other": 467232,
+        "link": 23992,
+        "img": 4447,
+        "css": 121708,
+        "fetch": 37004
+      },
+      "top_resources": [
+        {
+          "name": "vendors-544cd8ba.js",
+          "type": "other",
+          "size": 446357
+        },
+        {
+          "name": "index-7b289bc2.js",
+          "type": "script",
+          "size": 51707
+        },
+        {
+          "name": "inter-latin-wght-normal.woff2",
+          "type": "css",
+          "size": 48556
+        },
+        {
+          "name": "tracks-2026.json",
+          "type": "fetch",
+          "size": 37004
+        },
+        {
+          "name": "fira-code-500.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "fira-code-400.woff2",
+          "type": "css",
+          "size": 36576
+        },
+        {
+          "name": "activities-a06db124.js",
+          "type": "other",
+          "size": 20875
+        },
+        {
+          "name": "index-69ce05dc.css",
+          "type": "link",
+          "size": 14315
+        }
+      ],
+      "page_errors": []
+    }
+  ]
+}
