@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Analytics } from '@vercel/analytics/react';
 import Layout from '@/components/Layout';
 import RunMap from '@/components/RunMap';
 import RunTable from '@/components/RunTable';
@@ -495,8 +494,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Enable Audiences in Vercel Analytics: https://vercel.com/docs/concepts/analytics/analytics/quickstart */}
-      {import.meta.env.VERCEL && <Analytics />}
     </Layout>
   );
 };
