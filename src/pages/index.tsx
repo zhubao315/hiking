@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Layout from '@/components/Layout';
-import RunMap from '@/components/RunMap';
+// The map (and maplibre-gl) lives below the fold; loading it on demand keeps it
+// out of the first-screen JS bundle.
+const RunMap = lazy(() => import('@/components/RunMap'));
 import RunTable from '@/components/RunTable';
 import TerrainCard from '@/components/TerrainCard';
 import HikingDashboard from '@/components/HikingDashboard';
@@ -433,16 +435,18 @@ const Index = () => {
 
         <div className="space-y-4">
           <div className="card overflow-hidden">
-            <RunMap
-              title={mapTitle}
-              viewState={viewState}
-              geoData={geoData}
-              setViewState={setViewState}
-              changeYear={(year) =>
-                selectYear(year === 'Total' ? 'all' : year)
-              }
-              thisYear={selectedYear === 'all' ? 'Total' : selectedYear}
-            />
+            <Suspense fallback={<div style={{ minHeight: 420 }} className="p-6 text-sm opacity-70">地图加载中…</div>}>
+              <RunMap
+                title={mapTitle}
+                viewState={viewState}
+                geoData={geoData}
+                setViewState={setViewState}
+                changeYear={(year) =>
+                  selectYear(year === 'Total' ? 'all' : year)
+                }
+                thisYear={selectedYear === 'all' ? 'Total' : selectedYear}
+              />
+            </Suspense>
             <p className="border-t border-[#2a2a2a] px-4 py-2 text-xs text-[var(--muted)]">
               轨迹按记录原样绘制；信号中断处断开显示，不做直线连接。
             </p>
