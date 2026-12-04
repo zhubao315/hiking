@@ -144,7 +144,7 @@ const TrendChart = ({
                   onFocus={() => setHoverYear(point.year)}
                   onBlur={() => setHoverYear(null)}
                   aria-pressed={selected}
-                  aria-label={`${point.year} 年，${
+                  aria-label={`${point.year} 年 ${String(point.year).slice(2)}，${
                     empty
                       ? '无记录'
                       : value === null

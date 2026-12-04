@@ -196,7 +196,7 @@ const RunCalendar = ({
                       }`}
                       onClick={() => onSelectDate(cell.date)}
                       aria-pressed={selected}
-                      aria-label={`${cell.date}，${detail}，${cell.count} 次`}
+                      aria-label={`${cell.date}（${cell.day} 日），${detail}，${cell.count} 次`}
                       title={`${cell.date} · ${detail} · ${cell.count} 次`}
                     >
                       {cell.day}

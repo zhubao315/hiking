@@ -72,7 +72,6 @@ const MIDDAY_RUN_TITLE = IS_CHINESE ? '午间跑步' : 'Midday Run';
 const AFTERNOON_RUN_TITLE = IS_CHINESE ? '午后跑步' : 'Afternoon Run';
 const EVENING_RUN_TITLE = IS_CHINESE ? '傍晚跑步' : 'Evening Run';
 const NIGHT_RUN_TITLE = IS_CHINESE ? '夜晚跑步' : 'Night Run';
-// hiking-specific period titles, used by periodTitleForRun / runPeriod
 const MORNING_HIKE_TITLE = IS_CHINESE ? '清晨徒步' : 'Morning Hike';
 const MIDDAY_HIKE_TITLE = IS_CHINESE ? '午间徒步' : 'Midday Hike';
 const AFTERNOON_HIKE_TITLE = IS_CHINESE ? '午后徒步' : 'Afternoon Hike';
