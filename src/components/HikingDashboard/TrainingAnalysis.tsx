@@ -273,6 +273,24 @@ const HikingAnalysis = ({ runs, scopeLabel }: IHikingAnalysisProps) => {
     ? Math.round((totals.climbCount / totals.count) * 100)
     : 0;
 
+  // 上升速度（m/h）：只用爬升与时长都known的场次取中位数——
+  // 缺失的场次留在分母外，不当 0 也不估算（徒步不引入跑步配速体系）。
+  const vertical = useMemo(() => {
+    const rates: number[] = [];
+    for (const run of runs) {
+      if (run.climbM !== null && run.seconds > 0) {
+        rates.push(run.climbM / (run.seconds / 3600));
+      }
+    }
+    if (!rates.length) return null;
+    rates.sort((a, b) => a - b);
+    const mid = rates.length >> 1;
+    return {
+      median: rates.length % 2 ? rates[mid] : (rates[mid - 1] + rates[mid]) / 2,
+      n: rates.length,
+    };
+  }, [runs]);
+
   if (!runs.length) {
     return (
       <p className={styles.emptyState}>
@@ -346,6 +364,18 @@ const HikingAnalysis = ({ runs, scopeLabel }: IHikingAnalysisProps) => {
             <span className={styles.statUnit}>天</span>
           </p>
           <p className={styles.statSub}>有徒步记录的日历天数</p>
+        </div>
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>上升速度（中位）</span>
+          <p className={styles.statValue}>
+            {vertical === null ? '—' : Math.round(vertical.median)}
+            <span className={styles.statUnit}>m/h</span>
+          </p>
+          <p className={styles.statSub}>
+            {vertical === null
+              ? '需要爬升与时长同时已知的场次'
+              : `${formatNumber(vertical.n)} 场爬升×时长齐备`}
+          </p>
         </div>
       </div>
 
