@@ -29,6 +29,10 @@ import {
   buildDataset,
   buildYearSeries,
   computeTotals,
+  EXPLORER_RANGE_DIMENSIONS,
+  explorerRangeHasFilter,
+  explorerRangeLabel,
+  filterByExplorerRange,
   filterRunsByMilestone,
   filterRunsByPeriod,
   filterRunsByProvince,
@@ -37,9 +41,12 @@ import {
   formatDistanceKm,
   formatNumber,
   milestoneLabelOfKey,
+  parseExplorerRange,
   periodLabelOfKey,
   scopeLabel,
   seasonLabelOfKey,
+  serializeExplorerRange,
+  type ExplorerRangeState,
   type MetricKey,
   type RunRecord,
   type RunScope,
@@ -123,6 +130,18 @@ const Index = () => {
       : null;
   });
   const [quickFilter, setQuickFilter] = useState<QuickFilter>(null);
+
+  // Mountain Explorer range filters (R5): distance / climb / altitude, ANDed.
+  // Restored from the address bar so a filtered view is shareable.
+  const [explorerRange, setExplorerRange] = useState<ExplorerRangeState>(
+    () => parseExplorerRange(urlState.range)
+  );
+  const setExplorerDim = useCallback((dim: string, option: string) => {
+    setExplorerRange((prev) => {
+      const next = { ...prev, [dim]: option === 'all' ? 'all' : option };
+      return next;
+    });
+  }, []);
   const scrollOnSelect = useRef(false);
 
   const scope: RunScope = useMemo(
@@ -150,14 +169,21 @@ const Index = () => {
     [baseRuns, scope]
   );
 
+  // Explorer-only narrowing: the range filters drive the map and the record
+  // table, not the career dashboard above (its totals stay whole-history).
+  const explorerRuns = useMemo(
+    () => filterByExplorerRange(scopeRuns, explorerRange),
+    [scopeRuns, explorerRange]
+  );
+
   const selectedRun =
     selectedRunId === null
       ? undefined
       : runs.find((run) => run.run_id === selectedRunId);
 
   const mapRuns = useMemo(
-    () => (selectedRun ? [selectedRun] : scopeRuns),
-    [selectedRun, scopeRuns]
+    () => (selectedRun ? [selectedRun] : explorerRuns),
+    [selectedRun, explorerRuns]
   );
 
   // The bundle carries no geometry: ask for the years this view draws, then
@@ -307,8 +333,9 @@ const Index = () => {
       date: selectedDate,
       year: selectedDate ? null : selectedYear === 'all' ? null : selectedYear,
       runId: selectedRunId,
+      range: serializeExplorerRange(explorerRange),
     });
-  }, [selectedDate, selectedYear, selectedRunId]);
+  }, [selectedDate, selectedYear, selectedRunId, explorerRange]);
 
   // A deep link opens the day it talks about: bring the calendar into view.
   useEffect(() => {
@@ -357,12 +384,15 @@ const Index = () => {
           ? ` · ${formatNumber(tracks.failedBuckets.length)} 个年份的轨迹加载失败`
           : ` · 轨迹加载中 ${formatNumber(tracks.present)}/${formatNumber(tracks.wanted)}`;
     if (selectedRun) return `${titleForShow(selectedRun)}${trackNote}`;
+    const rangeNote = explorerRangeHasFilter(explorerRange)
+      ? ` · ${explorerRangeLabel(explorerRange)}`
+      : '';
     const label = filterNote ?? scopeLabel(scope);
-    if (!scopeRuns.length) return `${label} · 无记录`;
-    return `${label} · ${formatNumber(scopeRuns.length)} 次 · ${formatDistanceKm(
-      scopeTotals.distanceKm
+    if (!explorerRuns.length) return `${label}${rangeNote} · 无记录`;
+    return `${label}${rangeNote} · ${formatNumber(explorerRuns.length)} 次 · ${formatDistanceKm(
+      computeTotals(explorerRuns).distanceKm
     )} km${trackNote}`;
-  }, [selectedRun, filterNote, scope, scopeRuns, scopeTotals.distanceKm, tracks]);
+  }, [selectedRun, filterNote, scope, explorerRuns, explorerRange, tracks]);
 
   const yearSeries = useMemo(() => buildYearSeries(baseRuns), [baseRuns]);
   const latestYear = yearSeries.length
@@ -434,6 +464,53 @@ const Index = () => {
         </SectionHeader>
 
         <div className="space-y-4">
+          <div
+            className="card flex flex-wrap items-center gap-x-4 gap-y-2 p-3 lg:p-4"
+            role="group"
+            aria-label="路线范围筛选（距离 / 爬升 / 最高海拔）"
+          >
+            <span className="text-xs font-semibold tracking-wide opacity-70">
+              路线筛选
+            </span>
+            {EXPLORER_RANGE_DIMENSIONS.map((dim) => (
+              <label
+                key={dim.key}
+                className="flex items-center gap-1.5 text-xs"
+              >
+                <span className="opacity-70">{dim.label}</span>
+                <select
+                  className="rounded border border-[#2a2a2a] bg-transparent px-2 py-1 text-xs"
+                  value={explorerRange[dim.key] ?? 'all'}
+                  onChange={(event) =>
+                    setExplorerDim(dim.key, event.target.value)
+                  }
+                >
+                  {dim.options.map((option) => (
+                    <option key={option.key} value={option.key}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            {explorerRangeHasFilter(explorerRange) ? (
+              <button
+                type="button"
+                className="text-xs underline opacity-70 hover:opacity-100"
+                onClick={() =>
+                  setExplorerRange({ distance: 'all', climb: 'all', altitude: 'all' })
+                }
+              >
+                清除范围筛选 ×
+              </button>
+            ) : null}
+            <span className="ml-auto text-xs opacity-60">
+              {explorerRangeHasFilter(explorerRange)
+                ? `${formatNumber(explorerRuns.length)} / ${formatNumber(scopeRuns.length)} 条`
+                : '缺失海拔/爬升的记录不会被 0 顶替'}
+            </span>
+          </div>
+
           <div className="card overflow-hidden">
             <Suspense fallback={<div style={{ minHeight: 420 }} className="p-6 text-sm opacity-70">地图加载中…</div>}>
               <RunMap
@@ -463,7 +540,7 @@ const Index = () => {
 
           <div className="card p-4 lg:p-6">
             <RunTable
-              runs={scopeRuns}
+              runs={explorerRuns}
               selectedRunId={selectedRunId}
               onSelectRun={selectRun}
               onClearScope={clearScope}

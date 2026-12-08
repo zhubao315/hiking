@@ -528,6 +528,134 @@ export const filterRunsByPeriod = (run: RunRecord, key: string): boolean =>
 export const periodLabelOfKey = (key: string): string =>
   PERIODS.find((item) => item.key === key)?.label ?? key;
 
+/* ------------------------------------------------------------------ *
+ * Explorer range filters — Mountain Explorer (R5)
+ *
+ * 距离 / 爬升 / 最高海拔三个维度，各维独立选择、维间 AND 组合。
+ * 只过滤 Explorer 的地图与表格；缺失值语义严格：
+ * - 「有爬升数据」= climbM !== null（缺失不等于 0）；
+ * - 「≥ N」的档位里缺失自然落选，绝不把缺失当 0 参与比较。
+ * ------------------------------------------------------------------ */
+
+export interface ExplorerRangeOption {
+  key: string;
+  label: string;
+  test: (run: RunRecord) => boolean;
+}
+
+export interface ExplorerRangeDimension {
+  key: 'distance' | 'climb' | 'altitude';
+  label: string;
+  options: readonly ExplorerRangeOption[];
+}
+
+export const EXPLORER_RANGE_DIMENSIONS: readonly ExplorerRangeDimension[] = [
+  {
+    key: 'distance',
+    label: '距离',
+    options: [
+      { key: 'all', label: '全部距离', test: () => true },
+      { key: 'short', label: '＜10 km', test: (r) => r.distanceKm < 10 },
+      {
+        key: 'mid',
+        label: '10–20 km',
+        test: (r) => r.distanceKm >= 10 && r.distanceKm < 20,
+      },
+      { key: 'long', label: '≥20 km', test: (r) => r.distanceKm >= 20 },
+    ],
+  },
+  {
+    key: 'climb',
+    label: '爬升',
+    options: [
+      { key: 'all', label: '全部爬升', test: () => true },
+      { key: 'known', label: '有爬升数据', test: (r) => r.climbM !== null },
+      { key: '500', label: '≥500 m', test: (r) => (r.climbM ?? 0) >= 500 },
+      { key: '1000', label: '≥1000 m', test: (r) => (r.climbM ?? 0) >= 1000 },
+    ],
+  },
+  {
+    key: 'altitude',
+    label: '最高海拔',
+    options: [
+      { key: 'all', label: '全部海拔', test: () => true },
+      { key: 'known', label: '有海拔数据', test: (r) => r.altitudeMaxM !== null },
+      { key: '1000', label: '≥1000 m', test: (r) => (r.altitudeMaxM ?? 0) >= 1000 },
+      { key: '1200', label: '≥1200 m', test: (r) => (r.altitudeMaxM ?? 0) >= 1200 },
+    ],
+  },
+];
+
+/** 维度 key → 选项 key；'all' 或缺失 = 该维不过滤。 */
+export type ExplorerRangeState = Partial<
+  Record<ExplorerRangeDimension['key'], string>
+>;
+
+export const explorerRangeHasFilter = (
+  state: ExplorerRangeState | null | undefined
+): boolean =>
+  EXPLORER_RANGE_DIMENSIONS.some((dim) => {
+    const key = state?.[dim.key];
+    return Boolean(key && key !== 'all');
+  });
+
+export const filterByExplorerRange = (
+  runs: readonly RunRecord[],
+  state: ExplorerRangeState | null | undefined
+): RunRecord[] => {
+  const active: Array<(run: RunRecord) => boolean> = [];
+  for (const dim of EXPLORER_RANGE_DIMENSIONS) {
+    const key = state?.[dim.key];
+    if (!key || key === 'all') continue;
+    const option = dim.options.find((item) => item.key === key);
+    if (option) active.push(option.test);
+  }
+  if (!active.length) return runs.slice();
+  return runs.filter((run) => active.every((test) => test(run)));
+};
+
+/** 人话摘要，如「距离 ≥20 km · 爬升 ≥500 m」。 */
+export const explorerRangeLabel = (
+  state: ExplorerRangeState | null | undefined
+): string => {
+  const parts: string[] = [];
+  for (const dim of EXPLORER_RANGE_DIMENSIONS) {
+    const key = state?.[dim.key];
+    if (!key || key === 'all') continue;
+    const option = dim.options.find((item) => item.key === key);
+    if (option) parts.push(`${dim.label} ${option.label}`);
+  }
+  return parts.join(' · ');
+};
+
+/** URL 紧凑格式：`distance:long,climb:500`（深链接共享筛选）。 */
+export const parseExplorerRange = (
+  raw: string | null | undefined
+): ExplorerRangeState => {
+  const state: ExplorerRangeState = {};
+  if (!raw) return state;
+  for (const chunk of raw.split(',')) {
+    const [dimKey, optKey] = chunk.split(':');
+    const dim = EXPLORER_RANGE_DIMENSIONS.find((d) => d.key === dimKey);
+    if (!dim || !optKey) continue;
+    if (dim.options.some((o) => o.key === optKey)) {
+      state[dim.key] = optKey;
+    }
+  }
+  return state;
+};
+
+export const serializeExplorerRange = (
+  state: ExplorerRangeState
+): string | null => {
+  const parts: string[] = [];
+  for (const dim of EXPLORER_RANGE_DIMENSIONS) {
+    const key = state?.[dim.key];
+    if (key && key !== 'all') parts.push(`${dim.key}:${key}`);
+  }
+  return parts.length ? parts.join(',') : null;
+};
+
 export const buildMilestones = (
   runs: readonly RunRecord[]
 ): MilestoneStat[] => [

@@ -24,6 +24,11 @@ const {
   availableYears,
   daysInMonth,
   firstWeekdayOffset,
+  filterByExplorerRange,
+  explorerRangeLabel,
+  explorerRangeHasFilter,
+  parseExplorerRange,
+  serializeExplorerRange,
 } = stats;
 
 const act = (over = {}) => ({
@@ -117,4 +122,64 @@ test('日历边界与年份升序', () => {
     act({ run_id: 2, start_date_local: '2024-01-01 08:00:00' }),
   ]);
   assert.deepEqual(availableYears(ds.runs), [2024, 2025]);
+});
+
+/* -------- Explorer range filters (Mountain Explorer, R5) -------- */
+
+const explorerFixture = () =>
+  buildDataset([
+    act({ run_id: 1, distance: 25000, climb_terrain: 600, altitude_max: 1300 }),
+    act({ run_id: 2, distance: 8000, climb_terrain: 200, altitude_max: 400 }),
+    act({ run_id: 3, distance: 15000 }), // 无爬升、无海拔
+    act({ run_id: 4, distance: 22000, elevation_gain: 1200 }),
+  ]).runs;
+
+test('explorer 距离档：≥20km 只留真实长距离', () => {
+  const runs = explorerFixture();
+  const out = filterByExplorerRange(runs, { distance: 'long' });
+  assert.deepEqual(out.map((r) => r.run_id).sort(), [1, 4]);
+});
+
+test('explorer 距离档：10–20 是半开区间 [10,20)', () => {
+  const out = filterByExplorerRange(explorerFixture(), { distance: 'mid' });
+  assert.deepEqual(out.map((r) => r.run_id), [3]);
+});
+
+test('explorer 爬升档：缺失爬升不当 0，known/≥500 严格排除缺失', () => {
+  const runs = explorerFixture();
+  const known = filterByExplorerRange(runs, { climb: 'known' });
+  assert.deepEqual(known.map((r) => r.run_id).sort(), [1, 2, 4]);
+  const big = filterByExplorerRange(runs, { climb: '500' });
+  assert.deepEqual(big.map((r) => r.run_id).sort(), [1, 4]);
+});
+
+test('explorer 海拔档：≥1000 只留真实高海拔', () => {
+  const out = filterByExplorerRange(explorerFixture(), { altitude: '1000' });
+  assert.deepEqual(out.map((r) => r.run_id), [1]);
+});
+
+test('explorer 多维 AND 组合；all/空状态原样返回', () => {
+  const runs = explorerFixture();
+  const both = filterByExplorerRange(runs, { distance: 'long', altitude: 'known' });
+  assert.deepEqual(both.map((r) => r.run_id), [1]);
+  assert.equal(filterByExplorerRange(runs, {}).length, runs.length);
+  assert.equal(filterByExplorerRange(runs, null).length, runs.length);
+  assert.equal(filterByExplorerRange(runs, { distance: 'all' }).length, runs.length);
+});
+
+test('explorer 筛选摘要与 URL 序列化往返', () => {
+  const state = { distance: 'long', climb: '500' };
+  assert.ok(explorerRangeHasFilter(state));
+  assert.equal(explorerRangeLabel(state), '距离 ≥20 km · 爬升 ≥500 m');
+  const raw = serializeExplorerRange(state);
+  assert.equal(raw, 'distance:long,climb:500');
+  assert.deepEqual(parseExplorerRange(raw), state);
+  assert.equal(serializeExplorerRange({ distance: 'all' }), null);
+  assert.deepEqual(parseExplorerRange(null), {});
+  assert.deepEqual(parseExplorerRange('bogus:xx,distance:nope'), {});
+});
+
+test('explorer 非法 URL 片段被丢弃（防注入/防脏状态）', () => {
+  assert.deepEqual(parseExplorerRange('distance:__proto__'), {});
+  assert.equal(explorerRangeHasFilter({ climb: 'all' }), false);
 });

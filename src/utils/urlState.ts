@@ -3,6 +3,8 @@ export type UrlState = {
   date: string | null;
   year: string | null;
   runId: number | null;
+  /** Explorer range filters, compact `dim:opt,dim:opt` (hikingStats). */
+  range: string | null;
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -10,7 +12,7 @@ const YEAR = /^\d{4}$/;
 
 export const readUrlState = (): UrlState => {
   if (typeof window === 'undefined') {
-    return { date: null, year: null, runId: null };
+    return { date: null, year: null, runId: null, range: null };
   }
   try {
     const params = new URLSearchParams(window.location.search);
@@ -21,9 +23,10 @@ export const readUrlState = (): UrlState => {
       date: date && DATE.test(date) ? date : null,
       year: year && YEAR.test(year) ? year : null,
       runId: runId && /^\d+$/.test(runId) ? Number(runId) : null,
+      range: params.get('range'),
     };
   } catch (error) {
-    return { date: null, year: null, runId: null };
+    return { date: null, year: null, runId: null, range: null };
   }
 };
 
@@ -31,6 +34,7 @@ export const writeUrlState = (state: {
   date?: string | null;
   year?: string | null;
   runId?: number | null;
+  range?: string | null;
 }): void => {
   if (typeof window === 'undefined' || !window.history?.replaceState) return;
   try {
@@ -47,6 +51,7 @@ export const writeUrlState = (state: {
         ? null
         : String(state.runId)
     );
+    set('range', state.range);
     window.history.replaceState({}, '', url.toString());
   } catch (error) {
     // A blocked history API must never break the page.
