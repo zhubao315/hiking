@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   ElevationProfile,
   TERRAIN_ATTRIBUTION_LINK,
@@ -9,6 +9,12 @@ import {
 } from '@geekplux/vert';
 import '@geekplux/vert/vert.css';
 import { loadScene } from './loadScene';
+import {
+  analyzeProfile,
+  climbAt,
+  gradeAt,
+  SLOPE_THRESHOLD_PCT,
+} from './profileAnalysis';
 
 export interface VertTerrainProps {
   /** The scene's file name base, i.e. the run id. */
@@ -74,6 +80,16 @@ export default function VertTerrain({
   }, [sceneId, hash]);
 
   const message = failed ? '地形加载失败。' : '地形加载中…';
+
+  // R6 profile analysis: summit/lowest marks, sustained grades and the
+  // up/down/flat split — all derived from the baked scene's real samples.
+  const analysis = useMemo(
+    () =>
+      scene
+        ? analyzeProfile(scene.route.distance, scene.route.elevation)
+        : null,
+    [scene]
+  );
 
   return (
     <div
@@ -158,7 +174,53 @@ export default function VertTerrain({
             onScrub={setScrub}
             height={120}
             label="海拔剖面"
+            valueText={
+              analysis
+                ? (d, ele) =>
+                    `${km(d)} km · ${Math.round(ele)} m · 坡度 ${gradeAt(
+                      scene.route.distance,
+                      scene.route.elevation,
+                      d
+                    ).toFixed(1)}% · 累计爬升 +${Math.round(
+                      climbAt(scene.route.distance, scene.route.elevation, d)
+                    )} m`
+                : undefined
+            }
           />
+          {analysis ? (
+            <div className="mt-1.5 px-1">
+              <div
+                className="flex h-1.5 w-full overflow-hidden rounded"
+                role="img"
+                aria-label={`区段占比：上坡 ${(analysis.segments.upPct * 100).toFixed(0)}%，平路 ${(analysis.segments.flatPct * 100).toFixed(0)}%，下坡 ${(analysis.segments.downPct * 100).toFixed(0)}%`}
+              >
+                <span
+                  className="h-full"
+                  style={{ width: `${analysis.segments.upPct * 100}%`, background: '#c2452d' }}
+                />
+                <span
+                  className="h-full"
+                  style={{ width: `${analysis.segments.flatPct * 100}%`, background: '#5a6470' }}
+                />
+                <span
+                  className="h-full"
+                  style={{ width: `${analysis.segments.downPct * 100}%`, background: '#3d7ae0' }}
+                />
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#7d7d7d]">
+                ▲ 最高点 {Math.round(analysis.extremes.summit.elevation)} m（km{' '}
+                {km(analysis.extremes.summit.distance)}） · ▼ 最低点{' '}
+                {Math.round(analysis.extremes.lowest.elevation)} m（km{' '}
+                {km(analysis.extremes.lowest.distance)}） · 最陡持续坡度{' '}
+                {analysis.maxGradePct.toFixed(1)}%
+                <br />
+                区段：上坡 {analysis.segments.upKm.toFixed(1)} km · 平路{' '}
+                {analysis.segments.flatKm.toFixed(1)} km · 下坡{' '}
+                {analysis.segments.downKm.toFixed(1)} km（|坡度|≥
+                {SLOPE_THRESHOLD_PCT}% 计为上/下坡；读数辅助，非专业登山评级）
+              </p>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

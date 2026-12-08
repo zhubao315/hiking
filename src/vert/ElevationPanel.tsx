@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Scene } from '@geekplux/vert';
 import { loadScene } from './loadScene';
+import { analyzeProfile, SLOPE_THRESHOLD_PCT } from './profileAnalysis';
 
 /**
  * The elevation profile of one run, drawn as plain SVG.
@@ -129,6 +130,10 @@ export default function ElevationPanel({
   }
 
   const { climb, summit } = profile;
+  const analysis =
+    state.status === 'ready'
+      ? analyzeProfile(state.scene.route.distance, state.scene.route.elevation)
+      : null;
 
   return (
     <div className="rounded-xl border border-[var(--terrain-border-soft)] bg-[var(--terrain-panel)] px-3 pb-2 pt-3">
@@ -163,6 +168,18 @@ export default function ElevationPanel({
         <span>0.0 km</span>
         <span>{(profile.maxDistance / 1000).toFixed(1)} km</span>
       </div>
+      {analysis ? (
+        <p className="mt-1 px-1 text-[11px] leading-relaxed text-[var(--terrain-faint)]">
+          ▲ 最高 {Math.round(analysis.extremes.summit.elevation)} m（km{' '}
+          {(analysis.extremes.summit.distance / 1000).toFixed(1)}） · ▼ 最低{' '}
+          {Math.round(analysis.extremes.lowest.elevation)} m（km{' '}
+          {(analysis.extremes.lowest.distance / 1000).toFixed(1)}） · 上坡{' '}
+          {analysis.segments.upKm.toFixed(1)} km / 平路{' '}
+          {analysis.segments.flatKm.toFixed(1)} km / 下坡{' '}
+          {analysis.segments.downKm.toFixed(1)} km（|坡度|≥{SLOPE_THRESHOLD_PCT}%
+          计为上/下坡，读数辅助非评级）
+        </p>
+      ) : null}
     </div>
   );
 }
