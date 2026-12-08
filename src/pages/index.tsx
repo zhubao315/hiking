@@ -3,6 +3,9 @@ import Layout from '@/components/Layout';
 // The map (and maplibre-gl) lives below the fold; loading it on demand keeps it
 // out of the first-screen JS bundle.
 const RunMap = lazy(() => import('@/components/RunMap'));
+const RouteGallery = lazy(
+  () => import('@/components/HikingDashboard/RouteGallery')
+);
 import RunTable from '@/components/RunTable';
 import TerrainCard from '@/components/TerrainCard';
 import HikingDashboard from '@/components/HikingDashboard';
@@ -546,6 +549,14 @@ const Index = () => {
               onClearScope={clearScope}
             />
           </div>
+
+          <Suspense
+            fallback={
+              <div className="card p-6 text-sm opacity-70">路线图库加载中…</div>
+            }
+          >
+            <RouteGallery runs={baseRuns} onSelectRun={selectRun} />
+          </Suspense>
         </div>
       </section>
 
