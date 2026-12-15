@@ -375,8 +375,6 @@ const Index = () => {
     return () => window.clearTimeout(timer);
   }, [selectedRun?.run_id]);
 
-  const scopeTotals = useMemo(() => computeTotals(scopeRuns), [scopeRuns]);
-
   const mapTitle = useMemo(() => {
     // While a year's geometry is still on its way the map would otherwise show
     // fewer lines than the scope contains, so say so in the caption.
