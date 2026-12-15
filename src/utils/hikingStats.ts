@@ -540,7 +540,9 @@ export const periodLabelOfKey = (key: string): string =>
 export interface ExplorerRangeOption {
   key: string;
   label: string;
-  test: (run: RunRecord) => boolean;
+  /** 参数名带 _ 前缀：基础 no-unused-vars 不识别 TS 类型位置的参数纯属文档，
+   *  会误报未使用；_ 前缀命中 argsIgnorePattern，语义不变。 */
+  test: (_run: RunRecord) => boolean;
 }
 
 export interface ExplorerRangeDimension {
@@ -603,7 +605,7 @@ export const filterByExplorerRange = (
   runs: readonly RunRecord[],
   state: ExplorerRangeState | null | undefined
 ): RunRecord[] => {
-  const active: Array<(run: RunRecord) => boolean> = [];
+  const active: Array<ExplorerRangeOption['test']> = [];
   for (const dim of EXPLORER_RANGE_DIMENSIONS) {
     const key = state?.[dim.key];
     if (!key || key === 'all') continue;
