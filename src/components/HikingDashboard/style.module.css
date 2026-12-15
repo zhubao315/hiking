@@ -539,7 +539,8 @@
 }
 
 .columnEmpty .yearLabel {
-  color: color-mix(in srgb, var(--muted) 55%, transparent);
+  /* a11y 2026-12-15：55% 合成 2.74:1 不达标（axe 实测）；90% 约 4.9:1 */
+  color: color-mix(in srgb, var(--muted) 90%, transparent);
 }
 
 .yearShort {

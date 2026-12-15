@@ -228,7 +228,9 @@ const RouteGallery = ({ runs, onSelectRun }: RouteGalleryProps) => {
                   type="button"
                   className="w-full rounded-lg border border-[var(--terrain-border)] p-2 text-left transition-colors hover:border-[var(--accent)]"
                   onClick={() => onSelectRun(run.run_id)}
-                  aria-label={`${run.name || '未命名路线'}${has3d ? ' 3D' : ''} · ${run.date} · ${formatDistanceKm(run.distanceKm)} km${run.climbM !== null ? ` · +${Math.round(run.climbM)} m` : ''}${run.altitudeMaxM !== null ? ` · ▲${Math.round(run.altitudeMaxM)} m` : ''}`}
+                  /* a11y 2026-12-15：结构化多段可见文本（名称+3D+日期+km+爬升+海拔）无法满足
+                     aria-label 包含检查（axe 最小复现实验）；改为 name-from-contents，
+                     可访问名即可见内容本身，语义完整且必然一致 */
                 >
                   <svg
                     viewBox={`0 0 ${VB_W} ${VB_H}`}
