@@ -228,7 +228,7 @@ const RouteGallery = ({ runs, onSelectRun }: RouteGalleryProps) => {
                   type="button"
                   className="w-full rounded-lg border border-[var(--terrain-border)] p-2 text-left transition-colors hover:border-[var(--accent)]"
                   onClick={() => onSelectRun(run.run_id)}
-                  aria-label={`路线 ${run.name || 'untitled'}，${run.date}，${formatDistanceKm(run.distanceKm)} 公里`}
+                  aria-label={`${run.name || '未命名路线'}${has3d ? ' 3D' : ''} · ${run.date} · ${formatDistanceKm(run.distanceKm)} km${run.climbM !== null ? ` · +${Math.round(run.climbM)} m` : ''}${run.altitudeMaxM !== null ? ` · ▲${Math.round(run.altitudeMaxM)} m` : ''}`}
                 >
                   <svg
                     viewBox={`0 0 ${VB_W} ${VB_H}`}

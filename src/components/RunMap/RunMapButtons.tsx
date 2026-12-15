@@ -9,23 +9,19 @@ const RunMapButtons = ({ changeYear, thisYear }: { changeYear: (_year: string) =
   return (
     <ul className={styles.buttons}>
       {yearsButtons.map((year) => (
-        <li
-          key={`${year}button`}
-          className={styles.button + ` ${year === thisYear ? styles.selected : ''}`}
-          role="button"
-          tabIndex={0}
-          aria-pressed={year === thisYear}
-          onClick={() => {
-            changeYear(year);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
+        <li key={`${year}button`}>
+          {/* a11y 2026-12-15：li[role=button] 破坏列表语义（axe list serious + aria-allowed-role minor）；
+              改为原生 button，键盘行为（Enter/空格）由浏览器原生提供 */}
+          <button
+            type="button"
+            className={styles.button + ` ${year === thisYear ? styles.selected : ''}`}
+            aria-pressed={year === thisYear}
+            onClick={() => {
               changeYear(year);
-            }
-          }}
-        >
-          {year}
+            }}
+          >
+            {year}
+          </button>
         </li>
       ))}
     </ul>
