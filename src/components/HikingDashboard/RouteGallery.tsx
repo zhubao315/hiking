@@ -10,7 +10,6 @@ import {
   formatNumber,
   type RunRecord,
 } from '@/utils/hikingStats';
-import styles from './style.module.css';
 
 /**
  * Route Gallery — every trail as a miniature of its own geometry.
